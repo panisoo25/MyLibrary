@@ -103,36 +103,42 @@ public class MainActivity extends AppCompatActivity {
         btnLoad.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                tvStatus.setText("טוען...");
 
-                db.collection("books").document("current").get()
-                        .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
-                            @Override
-                            public void onSuccess(DocumentSnapshot doc) {
-                                if (!doc.exists()) {
-                                    tvStatus.setText("עוד אין ספר שמור");
-                                    return;
-                                }
-                                etBook.setText(doc.getString("title"));
-                                etAuthor.setText(doc.getString("author"));
-                                String readStr = doc.getString("pages_read");
-                                etRead.setText(readStr);
+                loadBook();
 
-                                Long pages = doc.getLong("pages");
-                                etPages.setText(pages != null ? String.valueOf(pages) : "");
-
-                                int readPages = Integer.parseInt(readStr);
-                                double precentage = (double) readPages / pages * 100;
-                                tvStatus.setText("נטען, עמודים שנקראו: " + precentage + "%");
-                            }
-                        })
-                        .addOnFailureListener(new OnFailureListener() {
-                            @Override
-                            public void onFailure(@NonNull Exception e) {
-                                tvStatus.setText("הטעינה נכשלה: " + e.getMessage());
-                            }
-                        });
             }
         });
+        loadBook();
+    }
+
+    void loadBook() {
+        db.collection("books").document("current").get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot doc) {
+                        if (!doc.exists()) {
+                            tvStatus.setText("עוד אין ספר שמור");
+                            return;
+                        }
+                        etBook.setText(doc.getString("title"));
+                        etAuthor.setText(doc.getString("author"));
+                        String readStr = doc.getString("pages_read");
+                        etRead.setText(readStr);
+
+                        Long pages = doc.getLong("pages");
+                        etPages.setText(pages != null ? String.valueOf(pages) : "");
+
+                        int readPages = Integer.parseInt(readStr);
+                        double precentage = (double) readPages / pages * 100;
+                        tvStatus.setText("נטען, עמודים שנקראו: " + precentage + "%");
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        tvStatus.setText("הטעינה נכשלה: " + e.getMessage());
+                    }
+                });tvStatus.setText("טוען...");
+
     }
 }
